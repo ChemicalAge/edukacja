@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fale w kółkach – szeregi Fouriera</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#161a2b;--mu:#5b6280;--ac:#5b5bf0;--ac2:#e9487f;--bd:#dfe2ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f1c;--card:#161a2e;--tx:#eef0fb;--mu:#9aa1c4;--ac:#8c8cff;--ac2:#ff6fa0;--bd:#2a2f4d}}
+:root[data-theme="dark"]{--bg:#0d0f1c;--card:#161a2e;--tx:#eef0fb;--mu:#9aa1c4;--ac:#8c8cff;--ac2:#ff6fa0;--bd:#2a2f4d}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:6px;align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);overflow-x:auto}
+nav b{margin-right:auto;white-space:nowrap}nav a{color:var(--mu);text-decoration:none;padding:6px 12px;border-radius:99px;white-space:nowrap;font-size:14px;transition:.2s}
+nav a:hover,nav a.on{background:var(--ac);color:#fff}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 10px;cursor:pointer}
+header{position:relative;height:78vh;min-height:420px;overflow:hidden;display:grid;place-items:center;text-align:center;padding:20px}
+#hero{position:absolute;inset:0;width:100%;height:100%}
+header div{position:relative;max-width:720px;animation:up 1s both}
+h1{font-size:clamp(2.2rem,8vw,4.6rem);line-height:1.05;margin:0 0 14px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--mu);font-size:1.15rem;margin:0 0 24px}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;text-decoration:none;padding:13px 26px;border-radius:99px;font-weight:600;box-shadow:0 8px 24px #5b5bf055;transition:transform .2s}
+.btn:hover{transform:translateY(-3px) scale(1.04)}
+@keyframes up{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+main{max-width:980px;margin:auto;padding:0 16px 60px}
+section{padding:54px 0 10px}h2{font-size:clamp(1.6rem,5vw,2.3rem);margin:0 0 10px}
+.rv{opacity:0;transform:translateY(34px);transition:1s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;box-shadow:0 10px 30px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0}
+.grid .card{transition:.3s}.grid .card:hover{transform:translateY(-6px);border-color:var(--ac)}
+.grid h3{margin:0 0 6px;color:var(--ac)}
+canvas.sim{width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:14px;background:var(--bg)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 20px;margin-top:14px}
+label{display:block;font-size:14px;color:var(--mu)}label output{color:var(--ac);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--ac);height:28px}
+select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px}
+.f{font:600 1.1rem ui-monospace,Menlo,monospace;overflow-x:auto;padding:12px;background:var(--bg);border-radius:12px;margin:12px 0;white-space:nowrap}
+footer{text-align:center;color:var(--mu);padding:30px 16px;border-top:1px solid var(--bd)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav"><b>∿ Fouriera</b><a href="#idea">Idea</a><a href="#kola">Kółka</a><a href="#fale">Fale</a><a href="#zastosowania">Zastosowania</a><button id="th" aria-label="Zmień motyw">◐</button></nav>
+<header><canvas id="hero"></canvas><div>
+<h1>Każda fala to suma prostych fal</h1>
+<p>Odkryj, jak obracające się kółka rysują fale prostokątne, piłokształtne i trójkątne – i dlaczego to podstawa muzyki cyfrowej, zdjęć i telefonów.</p>
+<a class="btn" href="#kola">Zacznij eksperymentować ↓</a></div></header>
+<main>
+<section id="idea" class="rv"><h2>Główna idea</h2>
+<p>Joseph Fourier zauważył w 1822 roku, że niemal każdy okresowy sygnał można zapisać jako sumę sinusoid o różnych częstotliwościach i amplitudach.</p>
+<div class="f">f(t) = Σ aₙ · sin(n·t)</div>
+<div class="grid">
+<div class="card"><h3>1. Rozłóż</h3>Skomplikowany kształt dzielimy na proste składowe – harmoniczne.</div>
+<div class="card"><h3>2. Zsumuj</h3>Dodajemy sinusy: im więcej harmonicznych, tym wierniejszy obraz.</div>
+<div class="card"><h3>3. Zastosuj</h3>Kompresja MP3 i JPEG, radio, USG, analiza drgań mostów.</div></div></section>
+
+<section id="kola" class="rv"><h2>Symulacja: kółka i fala</h2>
+<p>Każde kółko obraca się n razy szybciej od poprzedniego. Koniec ostatniego rysuje falę po prawej. Przesuń suwak i zobacz, jak rośnie dokładność.</p>
+<div class="card"><canvas id="c1" class="sim" width="800" height="450"></canvas>
+<div class="ctl">
+<label>Liczba harmonicznych: <output id="o1">5</output><input id="n" type="range" min="1" max="40" value="5"></label>
+<label>Prędkość: <output id="o2">1.0</output><input id="sp" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+<label>Rodzaj fali<select id="ty"><option value="sq">Prostokątna</option><option value="sa">Piłokształtna</option><option value="tr">Trójkątna</option></select></label></div></div></section>
+
+<section id="fale" class="rv"><h2>Symulacja: dodawanie fal</h2>
+<p>Gdy dwie fale o bliskich częstotliwościach nakładają się, powstają dudnienia – tak stroi się gitarę na słuch.</p>
+<div class="card"><canvas id="c2" class="sim" width="800" height="450"></canvas>
+<div class="ctl">
+<label>Częstotliwość 1: <output id="p1">5</output><input id="f1" type="range" min="1" max="12" step="0.1" value="5"></label>
+<label>Częstotliwość 2: <output id="p2">5.6</output><input id="f2" type="range" min="1" max="12" step="0.1" value="5.6"></label>
+<label>Amplituda 2: <output id="p3">1.0</output><input id="a2" type="range" min="0" max="1.5" step="0.1" value="1"></label>
+<label>Faza 2: <output id="p4">0°</output><input id="ph" type="range" min="0" max="360" value="0"></label></div></div></section>
+
+<section id="zastosowania" class="rv"><h2>Gdzie to działa?</h2>
+<div class="grid">
+<div class="card"><h3>🎵 Muzyka</h3>Equalizer wzmacnia wybrane harmoniczne, a MP3 odrzuca te niesłyszalne.</div>
+<div class="card"><h3>🖼️ Obrazy</h3>JPEG zapisuje fragmenty zdjęcia jako sumy fal i pomija drobne szczegóły.</div>
+<div class="card"><h3>📡 Łączność</h3>Wi-Fi i LTE kodują dane w wielu częstotliwościach jednocześnie.</div>
+<div class="card"><h3>🧮 Algorytmy</h3>FFT liczy rozkład w czasie O(n log n) zamiast O(n²).</div></div></section>
+</main>
+<footer>Strona edukacyjna · matematyka i algorytmika · zrobiona z Claude</footer>
+<script>
+const $=id=>document.getElementById(id),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function fit(c){const r=devicePixelRatio||1,w=c.clientWidth;c.width=w*r;c.height=w*9/16*r;return r}
+// theme
+$('th').onclick=()=>{const d=document.documentElement,dark=css('--bg')[1]=='d'||css('--bg')=='#0d0f1c';d.dataset.theme=dark?'light':'dark'};
+// hero
+const h=$('hero'),hx=h.getContext('2d');let t0=0;
+function hero(t){const r=devicePixelRatio||1,w=h.clientWidth,H=h.clientHeight;h.width=w*r;h.height=H*r;hx.scale(r,r);
+for(let k=0;k<6;k++){hx.beginPath();for(let x=0;x<=w;x+=6){const y=H/2+Math.sin(x/(90+k*30)+t/900*(1+k*.2)+k)*(30+k*14)+Math.sin(x/37+t/700)*8;x?hx.lineTo(x,y):hx.moveTo(x,y)}
+hx.strokeStyle=k%2?css('--ac2'):css('--ac');hx.globalAlpha=.15+k*.07;hx.lineWidth=2.5;hx.stroke()}hx.globalAlpha=1;hx.setTransform(1,0,0,1,0,0);requestAnimationFrame(hero)}
+requestAnimationFrame(hero);
+// Fourier circles
+const c1=$('c1'),x1=c1.getContext('2d');let ph=0,trail=[];
+['n','sp'].forEach(i=>$(i).oninput=()=>{$('o1').textContent=$('n').value;$('o2').textContent((+$('sp').value).toFixed(1));trail=[]});
+$('ty').onchange=()=>trail=[];
+function coef(k,ty){const n=2*k-1;if(ty=='sq')return{m:n,a:4/(Math.PI*n),s:1};if(ty=='sa')return{m:k,a:2/(Math.PI*k),s:k%2?1:-1};return{m:n,a:8/(Math.PI*Math.PI*n*n),s:k%2?1:-1}}
+function draw1(){const r=fit(c1),W=c1.width,H=c1.height,N=+$('n').value,ty=$('ty').value,R=H*.2;x1.setTransform(1,0,0,1,0,0);x1.clearRect(0,0,W,H);
+ph+=.02*$('sp').value;let x=W*.2,y=H/2;x1.lineWidth=1.5*r;
+for(let k=1;k<=N;k++){const c=coef(k,ty),rad=R*c.a,ang=c.m*ph-Math.PI/2;
+x1.strokeStyle=css('--bd');x1.beginPath();x1.arc(x,y,Math.abs(rad),0,7);x1.stroke();
+const nx=x+rad*c.s*Math.cos(ang),ny=y+rad*c.s*Math.sin(ang);x1.strokeStyle=css('--ac');x1.beginPath();x1.moveTo(x,y);x1.lineTo(nx,ny);x1.stroke();x=nx;y=ny}
+trail.unshift(y);if(trail.length>W*.55/(2*r))trail.pop();
+const ox=W*.42;x1.strokeStyle=css('--ac2');x1.lineWidth=3*r;x1.beginPath();x1.moveTo(x,y);x1.lineTo(ox,y);trail.forEach((v,i)=>x1.lineTo(ox+i*2*r,v));x1.stroke();
+x1.fillStyle=css('--ac2');x1.beginPath();x1.arc(x,y,5*r,0,7);x1.fill();requestAnimationFrame(draw1)}
+draw1();
+// Wave sum
+const c2=$('c2'),x2=c2.getContext('2d');
+function draw2(t){const r=fit(c2),W=c2.width,H=c2.height,f1=+$('f1').value,f2=+$('f2').value,a2=+$('a2').value,p=$('ph').value*Math.PI/180;
+$('p1').textContent=f1.toFixed(1);$('p2').textContent=f2.toFixed(1);$('p3').textContent=a2.toFixed(1);$('p4').textContent=$('ph').value+'°';
+x2.clearRect(0,0,W,H);const s=H/6,m=H/2,sh=t/1500;
+const line=(fn,col,lw)=>{x2.beginPath();for(let i=0;i<=W;i+=2){const u=i/W*2*Math.PI,y=m-fn(u)*s;i?x2.lineTo(i,y):x2.moveTo(i,y)}x2.strokeStyle=col;x2.lineWidth=lw*r;x2.stroke()};
+x2.globalAlpha=.5;line(u=>Math.sin(f1*u-sh*4),css('--ac'),2);line(u=>a2*Math.sin(f2*u-sh*4+p),css('--ac2'),2);x2.globalAlpha=1;
+line(u=>Math.sin(f1*u-sh*4)+a2*Math.sin(f2*u-sh*4+p),css('--tx'),3.5);requestAnimationFrame(draw2)}
+requestAnimationFrame(draw2);
+// reveal + nav highlight
+const io=new IntersectionObserver(e=>e.forEach(i=>{if(i.isIntersecting){i.target.classList.add('in');document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+i.target.id))}}),{threshold:.2});
+document.querySelectorAll('.rv').forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
